@@ -2,6 +2,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { FaUserCog } from "react-icons/fa";
+import urlofImage from "../assets/Tectonic-logo.webp"
 import {
   FaChartPie,
   FaBuilding,
@@ -177,8 +178,8 @@ const Sidebar = ({
         {/* Brand */}
         <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-lg font-bold text-white">
-              T
+            <span className="flex h-9 w-9 items-center justify-center rounded-lgtext-lg font-bold text-white">
+              <img src={urlofImage} alt="" />
             </span>
 
             <span className="text-base font-bold text-white">
