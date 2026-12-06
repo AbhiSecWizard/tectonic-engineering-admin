@@ -15,6 +15,7 @@ import Gallery from "./pages/Gallery";
 import Team from "./pages/Team";
 import ProfileSettings from "./pages/ProfileSettings";
 import Openings from "./pages/admin/Openings";
+import Applications from "./pages/admin/Applications";
 // Simple unauthorized page
 
 const NoAccess = () => {
@@ -120,7 +121,6 @@ function App() {
             </ProtectRoute>
           }
         />
-
         {/* Super Admin Only Routes */}
         <Route
           path="staff"
@@ -130,7 +130,6 @@ function App() {
             </ProtectRoute>
           }
         />
-
         <Route
           path="roles-permissions"
           element={
@@ -139,7 +138,6 @@ function App() {
             </ProtectRoute>
           }
         />
-
         <Route
           path="activity-logs"
           element={
@@ -148,14 +146,12 @@ function App() {
             </ProtectRoute>
           }
         />
-
         <Route
           path="settings"
           element={
             <ProtectRoute superadminOnly>
               <Settings />
             </ProtectRoute>
-
           }
         />
          <Route
@@ -164,7 +160,14 @@ function App() {
             <ProtectRoute superadminOnly>
               <Openings />
             </ProtectRoute>
-            
+          }
+        />
+        <Route
+          path="applications"
+          element={
+            <ProtectRoute superadminOnly>
+              <Applications />
+            </ProtectRoute> 
           }
         />
 

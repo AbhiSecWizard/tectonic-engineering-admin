@@ -15,6 +15,7 @@ import {
   FaShieldHalved,
   FaClipboardList,
   FaBriefcase,
+  FaInbox,
 } from "react-icons/fa6";
 
 import { useAuth } from "../context/AuthContext";
@@ -61,6 +62,12 @@ const menuItems = [
     label: "Careers",
     to: "/admin/openings",
     icon: FaBriefcase,
+    module: "careers",
+  },
+  {
+    label: "Applications",
+    to: "/admin/applications",
+    icon: FaInbox,
     module: "careers",
   },
   {
