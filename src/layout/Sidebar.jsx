@@ -1,8 +1,7 @@
-
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { FaUserCog } from "react-icons/fa";
-import urlofImage from "../assets/Tectonic-logo.webp"
+import urlofImage from "../assets/Tectonic-logo.webp";
 import {
   FaChartPie,
   FaBuilding,
@@ -15,6 +14,7 @@ import {
   FaXmark,
   FaShieldHalved,
   FaClipboardList,
+  FaBriefcase,
 } from "react-icons/fa6";
 
 import { useAuth } from "../context/AuthContext";
@@ -58,6 +58,12 @@ const menuItems = [
     module: "team",
   },
   {
+    label: "Careers",
+    to: "/admin/openings",
+    icon: FaBriefcase,
+    module: "careers",
+  },
+  {
     label: "Staff Management",
     to: "/admin/staff",
     icon: FaUsers,
@@ -82,11 +88,11 @@ const menuItems = [
     superadminOnly: true,
   },
   {
-  label: "Profile Settings",
-  to: "/admin/profile-settings",
-  icon: FaUserCog,
-  superadminOnly: true,
-},
+    label: "Profile Settings",
+    to: "/admin/profile-settings",
+    icon: FaUserCog,
+    superadminOnly: true,
+  },
 ];
 
 const getInitials = (name = "") => {
@@ -100,10 +106,7 @@ const getInitials = (name = "") => {
   );
 };
 
-const Sidebar = ({
-  isOpen = false,
-  onClose = () => {},
-}) => {
+const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
   const navigate = useNavigate();
   const { admin, logout } = useAuth();
 
@@ -119,9 +122,7 @@ const Sidebar = ({
 
     if (!modulePermissions) return false;
 
-    return Object.values(modulePermissions).some(
-      (permission) => permission === true
-    );
+    return Object.values(modulePermissions).some((permission) => permission === true);
   };
 
   // Filter sidebar menu
@@ -163,28 +164,24 @@ const Sidebar = ({
         onClick={onClose}
         aria-hidden="true"
         className={`fixed inset-0 z-30 bg-black/50 transition-opacity lg:hidden ${
-          isOpen
-            ? "opacity-100"
-            : "pointer-events-none opacity-0"
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
 
       {/* Sidebar */}
-     <aside
-  className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-footer text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-    isOpen ? "translate-x-0" : "-translate-x-full"
-  }`}
->
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-footer text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         {/* Brand */}
         <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lgtext-lg font-bold text-white">
-              <img src={urlofImage} alt="" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg text-lg font-bold text-white">
+              <img src={urlofImage} alt="Tectonic" />
             </span>
 
-            <span className="text-base font-bold text-white">
-              Admin Panel
-            </span>
+            <span className="text-base font-bold text-white">Admin Panel</span>
           </div>
 
           <button
@@ -199,47 +196,39 @@ const Sidebar = ({
 
         {/* Navigation */}
         <nav
-  aria-label="Admin navigation"
-  className="sidebar-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-3 py-2"
->
-  <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+          aria-label="Admin navigation"
+          className="sidebar-scrollbar flex-1 overflow-y-auto overflow-x-hidden px-3 py-2"
+        >
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
             Manage
           </p>
 
           <ul className="space-y-1">
-            {visibleMenuItems.map(
-              ({ label, to, icon: Icon, end }) => (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    end={end}
-                    onClick={onClose}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                        isActive
-                          ? "bg-white/10 text-white"
-                          : "hover:bg-white/5 hover:text-white"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon
-                          size={18}
-                          className={
-                            isActive
-                              ? "text-secondary"
-                              : "text-slate-400"
-                          }
-                        />
+            {visibleMenuItems.map(({ label, to, icon: Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        size={18}
+                        className={isActive ? "text-secondary" : "text-slate-400"}
+                      />
 
-                        <span>{label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              )
-            )}
+                      <span>{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 

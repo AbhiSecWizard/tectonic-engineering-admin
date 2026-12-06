@@ -1,14 +1,11 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import ActivityLogs from "./pages/admin/ActivityLogs";
 import RolesPermissions from "./pages/admin/RolesPermissions";
 import Staff from "./pages/admin/Staff";
 import Settings from "./pages/Settings";
-
 import ProtectRoute from "./components/ProtectRoute";
 import AdminLayout from "./layout/AdminLayout";
-
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Blog from "./pages/Blog";
@@ -17,8 +14,9 @@ import Projects from "./pages/Projects";
 import Gallery from "./pages/Gallery";
 import Team from "./pages/Team";
 import ProfileSettings from "./pages/ProfileSettings";
-
+import Openings from "./pages/admin/Openings";
 // Simple unauthorized page
+
 const NoAccess = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F3F5F8] px-4">
@@ -157,6 +155,16 @@ function App() {
             <ProtectRoute superadminOnly>
               <Settings />
             </ProtectRoute>
+
+          }
+        />
+         <Route
+          path="openings"
+          element={
+            <ProtectRoute superadminOnly>
+              <Openings />
+            </ProtectRoute>
+            
           }
         />
 

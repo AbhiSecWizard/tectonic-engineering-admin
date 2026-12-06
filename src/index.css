@@ -51,3 +51,374 @@
   scrollbar-width: thin;
   scrollbar-color: #64748b #172B50;
 }
+/* ==========================================
+   HERO — colours in one place
+   Change these to adjust the whole look.
+   ========================================== */
+.hero-section {
+  --hero-accent: #facc15;        /* yellow */
+  --hero-accent-hover: #fde047;  /* lighter yellow */
+  --hero-ink: #0b1622;           /* dark text on yellow */
+  --hero-text: #ffffff;
+  --hero-text-soft: rgba(255, 255, 255, 0.9);
+  --hero-shade: 11, 22, 34;      /* RGB of the shade behind the text */
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  min-height: calc(100svh - var(--navbar-height, 0px));
+  overflow: hidden;
+  background: var(--hero-ink);
+  color: var(--hero-text);
+}
+
+/* ------------------------------------------
+   BACKGROUND IMAGES — full strength, no dimming.
+   Crossfade plus a slow zoom-out on the active photo.
+   ------------------------------------------ */
+.hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 1.2s ease, transform 8s ease-out;
+  user-select: none;
+}
+
+.hero-background-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ------------------------------------------
+   OVERLAY — a gradient only where the text sits.
+   Phones: from the bottom. Desktop: from the left.
+   The other side of the photo stays fully clear.
+   ------------------------------------------ */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(var(--hero-shade), 0.92) 0%,
+    rgba(var(--hero-shade), 0.75) 40%,
+    rgba(var(--hero-shade), 0.15) 72%,
+    rgba(var(--hero-shade), 0) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-overlay {
+    background: linear-gradient(
+      to right,
+      rgba(var(--hero-shade), 0.88) 0%,
+      rgba(var(--hero-shade), 0.68) 30%,
+      rgba(var(--hero-shade), 0.15) 55%,
+      rgba(var(--hero-shade), 0) 68%
+    );
+  }
+}
+
+/* ------------------------------------------
+   CONTENT
+   ------------------------------------------ */
+.hero-content {
+  position: relative;
+  align-self: flex-end;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 7rem 1rem 5rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 640px) {
+  .hero-content {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-content {
+    align-self: center;
+    padding: 6rem 2rem;
+  }
+}
+
+.hero-eyebrow,
+.hero-text-animation {
+  max-width: 38rem;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hero-accent);
+}
+
+.hero-eyebrow::before {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  background: var(--hero-accent);
+}
+
+.hero-text-animation {
+  animation: hero-enter 0.7s ease-out both;
+}
+
+.hero-category {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--hero-accent);
+  background: rgba(250, 204, 21, 0.14);
+  color: var(--hero-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin-top: 1rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hero-highlight {
+  display: block;
+  color: var(--hero-accent);
+}
+
+/* Typed description: the ghost copy reserves the space, the typed copy
+   sits on top of it, so the layout never jumps while typing. */
+.hero-description {
+  display: grid;
+  margin-top: 1.25rem;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--hero-text-soft);
+}
+
+.hero-description-ghost,
+.hero-description-typed {
+  grid-area: 1 / 1;
+}
+
+.hero-description-ghost {
+  visibility: hidden;
+}
+
+.hero-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--hero-accent);
+  animation: hero-blink 0.9s steps(1) infinite;
+}
+
+.hero-caret-done {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.6s ease 1s;
+}
+
+/* Facts + scope */
+.hero-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+@media (min-width: 640px) {
+  .hero-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hero-fact-wide {
+  grid-column: 1 / -1;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--hero-accent);
+}
+
+.hero-fact-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hero-accent);
+}
+
+.hero-fact-value {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--hero-text);
+}
+
+/* Button */
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+  padding: 0.85rem 1.6rem;
+  background: var(--hero-accent);
+  color: var(--hero-ink);
+  font-weight: 700;
+  text-shadow: none;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.hero-button:hover {
+  background: var(--hero-accent-hover);
+  transform: translateY(-2px);
+}
+
+.hero-button svg {
+  transition: transform 0.3s ease;
+}
+
+.hero-button:hover svg {
+  transform: translateX(4px);
+}
+
+.hero-button:focus-visible,
+.hero-arrow:focus-visible,
+.hero-indicator:focus-visible {
+  outline: 2px solid var(--hero-text);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------
+   ARROWS — hidden on phones (swipe instead),
+   bottom-right on larger screens so they never cover the text.
+   ------------------------------------------ */
+.hero-arrow {
+  position: absolute;
+  bottom: 1.75rem;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  background: rgba(var(--hero-shade), 0.45);
+  backdrop-filter: blur(6px);
+  color: var(--hero-text);
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.hero-arrow:hover {
+  border-color: var(--hero-accent);
+  background: var(--hero-accent);
+  color: var(--hero-ink);
+}
+
+.hero-arrow-left {
+  right: 5.25rem;
+}
+
+.hero-arrow-right {
+  right: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .hero-arrow {
+    display: grid;
+  }
+}
+
+/* ------------------------------------------
+   DOTS
+   ------------------------------------------ */
+.hero-indicators {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+}
+
+.hero-indicator {
+  width: 0.6rem;
+  height: calc(0.6rem + 12px);
+  padding: 6px 0;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  background-clip: content-box;
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.hero-indicator-active {
+  width: 2rem;
+  background-color: var(--hero-accent);
+}
+
+/* Screen-reader-only text */
+.hero-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------
+   ANIMATIONS
+   ------------------------------------------ */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-background {
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .hero-text-animation,
+  .hero-caret {
+    animation: none;
+  }
+}
