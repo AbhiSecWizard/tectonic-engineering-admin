@@ -23,7 +23,7 @@ import { MdSearch } from "react-icons/md";
 // ==========================================
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:3000"
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
