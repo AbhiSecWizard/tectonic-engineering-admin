@@ -68,22 +68,15 @@ const EMPTY_FORM = {
 };
 
 const statusStyles = {
-  Upcoming: "bg-blue-50 text-blue-700 ring-blue-200",
-  Ongoing: "bg-green-50 text-green-700 ring-green-200",
-  "On Hold": "bg-amber-50 text-amber-700 ring-amber-200",
-  Completed: "bg-purple-50 text-purple-700 ring-purple-200",
-  Cancelled: "bg-red-50 text-red-700 ring-red-200",
+  Upcoming: "bg-blue-50 text-blue-700",
+  Ongoing: "bg-emerald-50 text-emerald-700",
+  "On Hold": "bg-amber-50 text-amber-700",
+  Completed: "bg-purple-50 text-purple-700",
+  Cancelled: "bg-red-50 text-red-700",
 };
 
-const controlClass =
-  "rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-body outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
-const inputClass = `w-full ${controlClass}`;
-const primaryButton =
-  "rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-footer disabled:cursor-not-allowed disabled:opacity-60";
-const ghostButton =
-  "rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-body transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40";
-const textButton =
-  "rounded-md px-3 py-1.5 text-xs font-semibold transition";
+const inputClass =
+  "form-input w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-body outline-none focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 /* ------------------------------------------------------------------ */
 /* Helpers (module level, so they are never re-created on render)      */
@@ -147,8 +140,8 @@ const apiRequest = async (endpoint, options = {}) => {
 /* ------------------------------------------------------------------ */
 
 const Field = ({ label, required, children }) => (
-  <label className="block space-y-1.5">
-    <span className="block text-sm font-medium text-heading">
+  <label className="block space-y-2">
+    <span className="block text-sm font-semibold text-heading">
       {label}
       {required && <span className="ml-1 text-red-500">*</span>}
     </span>
@@ -159,15 +152,15 @@ const Field = ({ label, required, children }) => (
 // For controls that contain several buttons (a <label> would hijack clicks)
 const FieldGroup = ({ label, children }) => (
   <div className="space-y-2">
-    <p className="block text-sm font-medium text-heading">{label}</p>
+    <p className="block text-sm font-semibold text-heading">{label}</p>
     {children}
   </div>
 );
 
 const SectionTitle = ({ children }) => (
-  <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted">
-    {children}
-  </h3>
+  <div className="mb-5 border-b border-border pb-3">
+    <h3 className="text-base font-bold text-heading">{children}</h3>
+  </div>
 );
 
 const SelectField = ({ label, required, options, placeholder, ...props }) => (
@@ -193,11 +186,7 @@ const CheckboxGrid = ({ options, selected, onToggle, className }) => (
     {options.map((option) => (
       <label
         key={option}
-        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm text-body transition hover:border-primary/40 ${
-          selected.includes(option)
-            ? "border-primary bg-primary/5"
-            : "border-border"
-        }`}
+        className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 text-sm text-body transition hover:border-primary/40 hover:bg-primary/5"
       >
         <input
           type="checkbox"
@@ -236,32 +225,32 @@ const ProjectViewModal = ({ project, onClose, onEdit }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex justify-end bg-footer/60"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="flex h-full w-full max-w-2xl flex-col bg-surface shadow-2xl"
+        className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 className="text-lg font-bold text-heading">Project Details</h2>
+        <div className="flex items-center justify-between border-b border-border p-5">
+          <h2 className="text-xl font-bold text-heading">Project Details</h2>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="text-2xl leading-none text-muted hover:text-heading"
+            className="text-2xl text-muted hover:text-red-600"
           >
             ×
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto p-6">
+        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-5">
           {project.coverImage?.url && (
             <img
               src={project.coverImage.url}
               alt={project.name}
-              className="h-56 w-full rounded-xl object-cover"
+              className="h-64 w-full rounded object-cover"
             />
           )}
 
@@ -274,7 +263,7 @@ const ProjectViewModal = ({ project, onClose, onEdit }) => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {details.map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-border p-3">
+              <div key={label} className="rounded-lg bg-background p-3">
                 <p className="text-xs text-muted">{label}</p>
                 <p className="mt-1 text-sm font-semibold text-heading">
                   {value || "—"}
@@ -357,11 +346,11 @@ const ProjectViewModal = ({ project, onClose, onEdit }) => {
           )}
         </div>
 
-        <div className="border-t border-border px-6 py-4 text-right">
+        <div className="border-t border-border p-5 text-right">
           <button
             type="button"
             onClick={() => onEdit(project._id)}
-            className={primaryButton}
+            className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white"
           >
             Edit Project
           </button>
@@ -380,8 +369,6 @@ const Projects = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [formError, setFormError] = useState("");
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -537,7 +524,6 @@ const Projects = () => {
     galleryItemsRef.current.forEach((item) => revokeUrl(item.url));
 
     setForm({ ...EMPTY_FORM });
-    setFormError("");
     setEditingId(null);
     setCoverFile(null);
     setCoverPreview("");
@@ -565,7 +551,6 @@ const Projects = () => {
   const openEditModal = async (id) => {
     try {
       setError("");
-      setSuccess("");
 
       const result = await apiRequest(`/api/projects/${id}`);
       const project = result.data;
@@ -598,8 +583,7 @@ const Projects = () => {
 
       setModalOpen(true);
     } catch (err) {
-      setViewProject(null);
-      setError(err.message);
+      alert(err.message);
     }
   };
 
@@ -625,7 +609,7 @@ const Projects = () => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setFormError("Please select a valid image.");
+      alert("Please select a valid image.");
       event.target.value = "";
       return;
     }
@@ -690,15 +674,14 @@ const Projects = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (saving) return;
-    setFormError("");
 
     if (!form.name.trim() || !form.client.trim() || !form.category) {
-      setFormError("Project name, client and category are required.");
+      alert("Project name, client and category are required.");
       return;
     }
 
     if (!form.services.length) {
-      setFormError("Please select at least one service.");
+      alert("Please select at least one service.");
       return;
     }
 
@@ -707,7 +690,7 @@ const Projects = () => {
       form.expectedEndDate &&
       form.expectedEndDate < form.startDate
     ) {
-      setFormError("Expected end date cannot be before the start date.");
+      alert("Expected end date cannot be before the start date.");
       return;
     }
 
@@ -751,11 +734,12 @@ const Projects = () => {
         { method: editingId ? "PUT" : "POST", body: formData }
       );
 
+      alert(result.message || "Project saved successfully.");
+
       closeModal();
-      setSuccess(result.message || "Project saved successfully.");
       reload();
     } catch (err) {
-      setFormError(err.message);
+      alert(err.message);
     } finally {
       setSaving(false);
     }
@@ -774,12 +758,12 @@ const Projects = () => {
         method: "DELETE",
       });
 
-      setSuccess(result.message || "Project deleted successfully.");
+      alert(result.message || "Project deleted successfully.");
 
       if (projects.length === 1 && page > 1) setPage((prev) => prev - 1);
       else reload();
     } catch (err) {
-      setError(err.message);
+      alert(err.message);
     }
   };
 
@@ -800,267 +784,330 @@ const Projects = () => {
         )
       );
     } catch (err) {
-      setError(err.message);
+      alert(err.message);
     }
   };
 
   /* ---------- Render ---------- */
 
   const statCards = [
-    { title: "Total Projects", value: stats.total, dot: "bg-primary" },
-    { title: "Ongoing (this page)", value: stats.ongoing, dot: "bg-green-500" },
-    { title: "Completed (this page)", value: stats.completed, dot: "bg-purple-500" },
-    { title: "Upcoming (this page)", value: stats.upcoming, dot: "bg-blue-500" },
+    { title: "Total Projects", value: stats.total, icon: "▦" },
+    { title: "Ongoing (this page)", value: stats.ongoing, icon: "◷" },
+    { title: "Completed (this page)", value: stats.completed, icon: "✓" },
+    { title: "Upcoming (this page)", value: stats.upcoming, icon: "↗" },
   ];
 
   const showCoverPreview = coverPreview && !removeCover;
 
   return (
-    <div className="min-h-screen bg-background p-4 text-body sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* HEADER */}
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-heading">Projects</h1>
-            <p className="mt-1 text-sm text-muted">
-              Manage your engineering projects and website visibility.
-            </p>
-          </div>
-          <button type="button" onClick={openCreateModal} className={primaryButton}>
-            + Add Project
-          </button>
-        </header>
+    <div className="min-h-screen bg-background p-4 md:p-6 lg:p-8">
+      {/* HEADER */}
+      <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p className="mb-1 text-sm font-medium text-secondary">
+            ADMINISTRATION / PROJECTS
+          </p>
+          <h1 className="text-2xl font-bold text-heading md:text-3xl">
+            Projects Management
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Manage your engineering projects, images and website visibility.
+          </p>
+        </div>
 
-        {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={openCreateModal}
+          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90"
+        >
+          <span className="text-lg">+</span>
+          Add New Project
+        </button>
+      </div>
 
-        {success && (
-          <div role="status" className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            <p>{success}</p>
-            <button type="button" aria-label="Close notification" onClick={() => setSuccess("")} className="ml-4 text-lg font-bold">
-              ×
-            </button>
-          </div>
-        )}
+      {/* ERROR */}
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {error}
+        </div>
+      )}
 
-        {/* STATISTICS */}
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {statCards.map((item) => (
-            <div key={item.title} className="rounded-xl border border-border bg-surface p-5">
-              <div className="flex items-center gap-2">
-                <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
-                <p className="text-sm text-muted">{item.title}</p>
-              </div>
-              <p className="mt-2 text-3xl font-bold text-heading">{item.value}</p>
+      {/* STATISTICS */}
+      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {statCards.map((item) => (
+          <div
+            key={item.title}
+            className="rounded border border-border bg-surface p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-muted">{item.title}</p>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-xl text-primary">
+                {item.icon}
+              </span>
             </div>
-          ))}
-        </section>
+            <h2 className="mt-4 text-3xl font-bold text-heading">
+              {item.value}
+            </h2>
+          </div>
+        ))}
+      </div>
 
-        {/* PROJECT TABLE */}
-        <section className="overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row">
+      {/* PROJECT TABLE */}
+      <div className="overflow-hidden rounded border border-border bg-surface shadow-sm">
+        {/* FILTERS */}
+        <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-bold text-heading">All Projects</h2>
+            <p className="mt-1 text-xs text-muted">{total} projects found</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               type="search"
               aria-label="Search projects"
               placeholder="Search projects..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className={`${controlClass} w-full md:max-w-sm`}
+              className={inputClass}
             />
 
-            <div className="flex gap-3 md:ml-auto">
-              <select
-                aria-label="Filter by category"
-                value={categoryFilter}
-                onChange={(e) => {
-                  setCategoryFilter(e.target.value);
-                  setPage(1);
-                }}
-                className={`${controlClass} min-w-0 flex-1`}
-              >
-                <option value="">All Categories</option>
-                {CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+            <select
+              aria-label="Filter by category"
+              value={categoryFilter}
+              onChange={(e) => {
+                setCategoryFilter(e.target.value);
+                setPage(1);
+              }}
+              className={inputClass}
+            >
+              <option value="">All Categories</option>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
 
-              <select
-                aria-label="Filter by status"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(1);
-                }}
-                className={`${controlClass} min-w-0 flex-1`}
-              >
-                <option value="">All Statuses</option>
-                {STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className={inputClass}
+            >
+              <option value="">All Statuses</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left">
-              <thead className="border-b border-border bg-background/60 text-xs uppercase tracking-wide text-muted">
+        {/* TABLE */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[850px] text-left">
+            <thead className="bg-background text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-5 py-4">Project</th>
+                <th className="px-5 py-4">Client</th>
+                <th className="px-5 py-4">Category</th>
+                <th className="px-5 py-4">Status</th>
+                <th className="px-5 py-4">Website</th>
+                <th className="px-5 py-4">Start Date</th>
+                <th className="px-5 py-4 text-right">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-border">
+              {loading ? (
                 <tr>
-                  {["Project", "Client", "Category", "Status", "Website", "Start Date"].map((label) => (
-                    <th key={label} className="px-5 py-3 font-semibold">
-                      {label}
-                    </th>
-                  ))}
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                  <td colSpan="7" className="px-5 py-16 text-center text-muted">
+                    Loading projects...
+                  </td>
                 </tr>
-              </thead>
-
-              <tbody className="divide-y divide-border">
-                {loading || projects.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="p-12 text-center text-sm text-muted">
-                      {loading ? "Loading projects..." : "No projects found."}
-                    </td>
-                  </tr>
-                ) : (
-                  projects.map((project) => (
-                    <tr key={project._id} className="transition hover:bg-background/50">
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          {project.coverImage?.url ? (
-                            <img
-                              src={project.coverImage.url}
-                              alt={project.name}
-                              className="h-11 w-11 shrink-0 rounded-lg border border-border object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary">
-                              {getInitials(project.name)}
-                            </div>
-                          )}
-                          <div>
-                            <p className="max-w-[220px] truncate text-sm font-semibold text-heading">
-                              {project.name}
-                            </p>
-                            {project.code && (
-                              <p className="text-xs text-muted">{project.code}</p>
-                            )}
+              ) : projects.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="px-5 py-16 text-center">
+                    <div className="text-3xl">▦</div>
+                    <p className="mt-3 font-semibold text-heading">
+                      No projects found
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      Add a new project to get started.
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                projects.map((project) => (
+                  <tr
+                    key={project._id}
+                    className="transition hover:bg-background/70"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        {project.coverImage?.url ? (
+                          <img
+                            src={project.coverImage.url}
+                            alt={project.name}
+                            className="h-12 w-14 rounded-lg border border-border object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-12 w-14 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary">
+                            {getInitials(project.name)}
                           </div>
+                        )}
+
+                        <div>
+                          <p className="max-w-[220px] truncate text-sm font-bold text-heading">
+                            {project.name}
+                          </p>
+                          <p className="mt-1 text-xs text-muted">
+                            {project.code || "No project code"}
+                          </p>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      <td className="px-5 py-4 text-sm">{project.client || "—"}</td>
+                    <td className="px-5 py-4 text-sm text-body">
+                      {project.client || "—"}
+                    </td>
 
-                      <td className="px-5 py-4">
-                        <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                          {project.category}
-                        </span>
-                      </td>
+                    <td className="px-5 py-4">
+                      <span className="rounded-md bg-primary/5 px-2.5 py-1.5 text-xs font-medium text-primary">
+                        {project.category}
+                      </span>
+                    </td>
 
-                      <td className="px-5 py-4">
-                        <span
-                          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
-                            statusStyles[project.status] ||
-                            "bg-gray-100 text-gray-600 ring-gray-200"
-                          }`}
-                        >
-                          {project.status}
-                        </span>
-                      </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                          statusStyles[project.status] ||
+                          "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {project.status}
+                      </span>
+                    </td>
 
-                      <td className="px-5 py-4">
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        onClick={() => toggleVisibility(project)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                          project.showOnWebsite
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {project.showOnWebsite ? "Visible" : "Hidden"}
+                      </button>
+                    </td>
+
+                    <td className="px-5 py-4 text-sm text-muted">
+                      {formatDate(project.startDate)}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
-                          role="switch"
-                          aria-checked={Boolean(project.showOnWebsite)}
-                          aria-label={`Show ${project.name} on website`}
-                          onClick={() => toggleVisibility(project)}
-                          className={`relative h-6 w-11 rounded-full transition ${
-                            project.showOnWebsite ? "bg-green-500" : "bg-gray-300"
-                          }`}
+                          title="View project"
+                          onClick={() => setViewProject(project)}
+                          className="rounded-lg border border-border px-3 py-2 text-sm text-primary hover:bg-primary/5"
                         >
-                          <span
-                            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                              project.showOnWebsite ? "translate-x-5" : ""
-                            }`}
-                          />
+                          View
                         </button>
-                      </td>
+                        <button
+                          type="button"
+                          title="Edit project"
+                          onClick={() => openEditModal(project._id)}
+                          className="rounded-lg border border-border px-3 py-2 text-sm text-heading hover:bg-background"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete project"
+                          onClick={() => handleDelete(project._id)}
+                          className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
-                      <td className="whitespace-nowrap px-5 py-4 text-sm text-muted">
-                        {formatDate(project.startDate)}
-                      </td>
+        {/* PAGINATION */}
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-5 py-4 sm:flex-row">
+          <p className="text-sm text-muted">
+            Page {page} of {pages} · {total} total projects
+          </p>
 
-                      <td className="px-5 py-4">
-                        <div className="flex justify-end gap-1">
-                          <button type="button" onClick={() => setViewProject(project)} className={`${textButton} text-heading hover:bg-background`}>
-                            View
-                          </button>
-                          <button type="button" onClick={() => openEditModal(project._id)} className={`${textButton} text-primary hover:bg-primary/10`}>
-                            Edit
-                          </button>
-                          <button type="button" onClick={() => handleDelete(project._id)} className={`${textButton} text-red-600 hover:bg-red-50`}>
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((prev) => prev - 1)}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-body disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              disabled={page >= pages || loading}
+              onClick={() => setPage((prev) => prev + 1)}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-body disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
           </div>
-
-          {/* PAGINATION */}
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-5 py-3 sm:flex-row">
-            <p className="text-xs text-muted">
-              Page {page} of {pages} · {total} total projects
-            </p>
-            <div className="flex gap-2">
-              <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((prev) => prev - 1)} className={ghostButton}>
-                Previous
-              </button>
-              <button type="button" disabled={page >= pages || loading} onClick={() => setPage((prev) => prev + 1)} className={ghostButton}>
-                Next
-              </button>
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
 
-      {/* CREATE / EDIT SIDE PANEL */}
+      {/* CREATE / EDIT MODAL */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-footer/60">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 py-6 backdrop-blur-sm md:p-6">
           <div
             role="dialog"
             aria-modal="true"
-            className="flex h-full w-full max-w-3xl flex-col bg-surface shadow-2xl"
+            className="my-auto w-full max-w-5xl overflow-hidden rounded-2xl bg-surface shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <h2 className="text-lg font-bold text-heading">
-                {editingId ? "Edit Project" : "Add New Project"}
-              </h2>
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white px-5 py-4 md:px-7">
+              <div>
+                <h2 className="text-xl font-bold text-heading">
+                  {editingId ? "Edit Project" : "Create New Project"}
+                </h2>
+                <p className="mt-1 text-xs text-muted">
+                  Enter project information below.
+                </p>
+              </div>
+
               <button
                 type="button"
                 aria-label="Close"
                 onClick={closeModal}
-                className="text-2xl leading-none text-muted hover:text-heading"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-background text-xl text-muted hover:bg-red-50 hover:text-red-600"
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-              <div className="flex-1 space-y-8 overflow-y-auto p-6">
+            <form onSubmit={handleSubmit} className="space-y-8 p-5 md:p-7">
               {/* 01 BASIC INFORMATION */}
               <section>
-                <SectionTitle>Basic Information</SectionTitle>
+                <SectionTitle>01. Basic Information</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Field label="Project Name" required>
@@ -1128,7 +1175,7 @@ const Projects = () => {
 
               {/* 02 SERVICES */}
               <section>
-                <SectionTitle>Services Provided</SectionTitle>
+                <SectionTitle>02. Services Provided</SectionTitle>
                 <CheckboxGrid
                   className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
                   options={SERVICES}
@@ -1139,7 +1186,7 @@ const Projects = () => {
 
               {/* 03 LOCATION */}
               <section>
-                <SectionTitle>Project Location</SectionTitle>
+                <SectionTitle>03. Project Location</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <Field label="City">
@@ -1168,7 +1215,7 @@ const Projects = () => {
 
               {/* 04 SPECIFICATIONS */}
               <section>
-                <SectionTitle>Project Specifications</SectionTitle>
+                <SectionTitle>04. Project Specifications</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Field label="Project Size">
@@ -1190,7 +1237,7 @@ const Projects = () => {
 
               {/* 05 TIMELINE */}
               <section>
-                <SectionTitle>Project Timeline</SectionTitle>
+                <SectionTitle>05. Project Timeline</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <Field label="Start Date">
@@ -1220,7 +1267,7 @@ const Projects = () => {
 
               {/* 06 FINANCIAL */}
               <section>
-                <SectionTitle>Financial Information</SectionTitle>
+                <SectionTitle>06. Financial Information</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <Field label="Contract Value">
@@ -1243,7 +1290,7 @@ const Projects = () => {
 
               {/* 07 CONTACT PERSON */}
               <section>
-                <SectionTitle>Client Contact Person</SectionTitle>
+                <SectionTitle>07. Client Contact Person</SectionTitle>
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <Field label="Contact Name">
@@ -1274,7 +1321,7 @@ const Projects = () => {
 
               {/* 08 SOFTWARE */}
               <section>
-                <SectionTitle>Software Used</SectionTitle>
+                <SectionTitle>08. Software Used</SectionTitle>
                 <CheckboxGrid
                   className="grid grid-cols-2 gap-3 md:grid-cols-3"
                   options={SOFTWARE}
@@ -1285,7 +1332,7 @@ const Projects = () => {
 
               {/* 09 IMAGES */}
               <section>
-                <SectionTitle>Project Images</SectionTitle>
+                <SectionTitle>09. Project Images</SectionTitle>
 
                 <div className="space-y-6">
                   {/* COVER */}
@@ -1422,7 +1469,7 @@ const Projects = () => {
 
               {/* 10 WEBSITE VISIBILITY */}
               <section>
-                <SectionTitle>Website Settings</SectionTitle>
+                <SectionTitle>10. Website Settings</SectionTitle>
 
                 <label className="flex cursor-pointer items-center justify-between gap-4 rounded border border-border bg-background p-4">
                   <div>
@@ -1447,7 +1494,7 @@ const Projects = () => {
 
               {/* 11 NOTES */}
               <section>
-                <SectionTitle>Internal Notes</SectionTitle>
+                <SectionTitle>11. Internal Notes</SectionTitle>
 
                 <Field label="Notes">
                   <textarea
@@ -1459,27 +1506,27 @@ const Projects = () => {
                 </Field>
               </section>
 
-              </div>
-
               {/* FOOTER */}
-              <div className="border-t border-border px-6 py-4">
-                {formError && (
-                  <p role="alert" className="mb-3 text-sm text-red-600">
-                    {formError}
-                  </p>
-                )}
-                <div className="flex justify-end gap-3">
-                  <button type="button" onClick={closeModal} className={ghostButton}>
-                    Cancel
-                  </button>
-                  <button type="submit" disabled={saving} className={primaryButton}>
-                    {saving
-                      ? "Saving..."
-                      : editingId
-                        ? "Update Project"
-                        : "Create Project"}
-                  </button>
-                </div>
+              <div className="sticky bottom-0 flex flex-col-reverse justify-end gap-3 border-t border-border bg-white pt-5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="rounded-lg border border-border px-6 py-3 text-sm font-semibold text-body hover:bg-background"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-lg bg-primary px-7 py-3 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                      ? "Update Project"
+                      : "Create Project"}
+                </button>
               </div>
             </form>
           </div>
