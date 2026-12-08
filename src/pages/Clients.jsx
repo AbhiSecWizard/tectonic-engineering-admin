@@ -15,6 +15,27 @@ const EMPTY_CONTACT = {
   isPrimary: false,
 };
 
+// Shared styles
+const CONTROL =
+  "rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-body outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+const INPUT = `w-full ${CONTROL}`;
+const BTN_PRIMARY =
+  "rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-footer disabled:cursor-not-allowed disabled:opacity-60";
+const BTN_GHOST =
+  "rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-body transition hover:bg-background disabled:opacity-50";
+
+const STATUS_STYLES = {
+  active: "bg-green-50 text-green-700 ring-green-200",
+  prospect: "bg-amber-50 text-amber-700 ring-amber-200",
+  inactive: "bg-gray-100 text-gray-600 ring-gray-200",
+};
+
+const SECTOR_STYLES = {
+  government: "bg-primary/10 text-primary",
+  private: "bg-secondary/15 text-primary",
+  international: "bg-purple-50 text-purple-700",
+};
+
 const createEmptyForm = () => ({
   name: "",
   shortName: "",
@@ -60,13 +81,11 @@ function createFormData(form) {
     status: form.status,
     website: form.website.trim(),
     gstin: form.gstin.trim(),
-
     location: {
       city: form.city.trim(),
       state: form.state.trim(),
       country: form.country.trim(),
     },
-
     contacts: form.contacts
       .filter((contact) =>
         Object.values(contact).some((value) =>
@@ -80,16 +99,13 @@ function createFormData(form) {
         email: contact.email.trim(),
         phone: contact.phone.trim(),
       })),
-
     notes: form.notes.trim(),
     showOnWebsite: String(form.showOnWebsite),
     displayOrder: String(Number(form.displayOrder) || 0),
-
     work: form.work
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean),
-
     scope: form.scope.trim(),
   };
 
@@ -117,11 +133,9 @@ function mapClientToForm(client) {
     status: client.status || "active",
     website: client.website || "",
     gstin: client.gstin || "",
-
     city: client.location?.city || "",
     state: client.location?.state || "",
     country: client.location?.country || "India",
-
     contacts:
       client.contacts?.length > 0
         ? client.contacts.map((contact) => ({
@@ -132,7 +146,6 @@ function mapClientToForm(client) {
             isPrimary: Boolean(contact.isPrimary),
           }))
         : [{ ...EMPTY_CONTACT }],
-
     notes: client.notes || "",
     showOnWebsite: Boolean(client.showOnWebsite),
     displayOrder: client.displayOrder ?? 0,
@@ -144,7 +157,6 @@ function mapClientToForm(client) {
 
 export default function Clients() {
   const [clients, setClients] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [actionId, setActionId] = useState(null);
@@ -171,14 +183,10 @@ export default function Clients() {
     };
   }, [logoPreview]);
 
-  // Fetch clients
   const fetchClients = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
-
       const result = await apiRequest("/api/clients");
-
       setClients(Array.isArray(result.data) ? result.data : []);
     } catch (err) {
       setError(err.message || "Unable to load clients.");
@@ -191,19 +199,17 @@ export default function Clients() {
     fetchClients();
   }, [fetchClients]);
 
-  // Search and filters
   const filteredClients = useMemo(() => {
     const query = search.trim().toLowerCase();
 
     return clients.filter((client) => {
       const matchesSearch =
-        client.name?.toLowerCase().includes(query) ||
-        client.shortName?.toLowerCase().includes(query) ||
-        client.sector?.toLowerCase().includes(query);
-
+        !query ||
+        [client.name, client.shortName, client.sector].some((value) =>
+          value?.toLowerCase().includes(query)
+        );
       const matchesSector =
         sectorFilter === "all" || client.sector === sectorFilter;
-
       const matchesStatus =
         statusFilter === "all" || client.status === statusFilter;
 
@@ -211,62 +217,75 @@ export default function Clients() {
     });
   }, [clients, search, sectorFilter, statusFilter]);
 
-  // Dashboard statistics
   const stats = useMemo(
-    () => ({
-      total: clients.length,
-      active: clients.filter((client) => client.status === "active").length,
-      prospects: clients.filter((client) => client.status === "prospect").length,
-      website: clients.filter((client) => client.showOnWebsite).length,
-    }),
+    () => [
+      { title: "Total Clients", value: clients.length, dot: "bg-primary" },
+      {
+        title: "Active",
+        value: clients.filter((c) => c.status === "active").length,
+        dot: "bg-green-500",
+      },
+      {
+        title: "Prospects",
+        value: clients.filter((c) => c.status === "prospect").length,
+        dot: "bg-amber-500",
+      },
+      {
+        title: "On Website",
+        value: clients.filter((c) => c.showOnWebsite).length,
+        dot: "bg-secondary",
+      },
+    ],
     [clients]
   );
 
-  // Reset form
+  const clearMessages = () => {
+    setError("");
+    setSuccess("");
+  };
+
   const resetForm = () => {
     setForm(createEmptyForm());
     setLogoPreview("");
     setEditingId(null);
   };
 
-  // Open create modal
   const openCreateModal = () => {
     resetForm();
-    setError("");
-    setSuccess("");
+    clearMessages();
     setIsModalOpen(true);
   };
 
-  // Open edit modal
   const openEditModal = async (id) => {
     try {
-      setError("");
-      setSuccess("");
-
+      clearMessages();
       const result = await apiRequest(`/api/clients/${id}`);
 
       if (!result.data) {
         throw new Error("Client details not found.");
       }
 
-      const client = result.data;
-
       setEditingId(id);
-      setForm(mapClientToForm(client));
-      setLogoPreview(client.logo?.url || "");
+      setForm(mapClientToForm(result.data));
+      setLogoPreview(result.data.logo?.url || "");
       setIsModalOpen(true);
     } catch (err) {
       setError(err.message || "Unable to load client details.");
     }
   };
 
-  // Handle normal form inputs
+  const closeModal = () => {
+    if (saving) return;
+    setIsModalOpen(false);
+    setError("");
+    resetForm();
+  };
+
   const handleChange = (event) => {
     const { name, value, type, checked, files } = event.target;
 
     if (type === "file") {
       const file = files?.[0];
-
       if (!file) return;
 
       if (!file.type.startsWith("image/")) {
@@ -293,26 +312,18 @@ export default function Clients() {
     }));
   };
 
-  // Handle contact person fields
   const handleContactChange = (index, field, value) => {
     setForm((prev) => ({
       ...prev,
-      contacts: prev.contacts.map((contact, currentIndex) => {
+      contacts: prev.contacts.map((contact, i) => {
         if (field === "isPrimary") {
-          return {
-            ...contact,
-            isPrimary: currentIndex === index,
-          };
+          return { ...contact, isPrimary: i === index };
         }
-
-        return currentIndex === index
-          ? { ...contact, [field]: value }
-          : contact;
+        return i === index ? { ...contact, [field]: value } : contact;
       }),
     }));
   };
 
-  // Add contact person
   const addContact = () => {
     setForm((prev) => ({
       ...prev,
@@ -320,47 +331,36 @@ export default function Clients() {
     }));
   };
 
-  // Remove contact person
   const removeContact = (index) => {
     setForm((prev) => {
-      const contacts = prev.contacts.filter(
-        (_, currentIndex) => currentIndex !== index
-      );
+      const contacts = prev.contacts.filter((_, i) => i !== index);
 
-      if (
-        contacts.length > 0 &&
-        !contacts.some((contact) => contact.isPrimary)
-      ) {
+      if (contacts.length > 0 && !contacts.some((c) => c.isPrimary)) {
         contacts[0] = { ...contacts[0], isPrimary: true };
       }
 
       return {
         ...prev,
-        contacts:
-          contacts.length > 0 ? contacts : [{ ...EMPTY_CONTACT }],
+        contacts: contacts.length > 0 ? contacts : [{ ...EMPTY_CONTACT }],
       };
     });
   };
 
-  // Create or update client
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     if (saving) return;
 
     try {
       setSaving(true);
-      setError("");
-      setSuccess("");
+      clearMessages();
 
-      const path = editingId
-        ? `/api/clients/${editingId}`
-        : "/api/clients";
-
-      const result = await apiRequest(path, {
-        method: editingId ? "PUT" : "POST",
-        body: createFormData(form),
-      });
+      const result = await apiRequest(
+        editingId ? `/api/clients/${editingId}` : "/api/clients",
+        {
+          method: editingId ? "PUT" : "POST",
+          body: createFormData(form),
+        }
+      );
 
       setSuccess(
         result.message ||
@@ -368,10 +368,8 @@ export default function Clients() {
             ? "Client updated successfully."
             : "Client created successfully.")
       );
-
       setIsModalOpen(false);
       resetForm();
-
       await fetchClients();
     } catch (err) {
       setError(err.message || "Unable to save client.");
@@ -380,21 +378,14 @@ export default function Clients() {
     }
   };
 
-  // Update client using existing PUT endpoint
   const updateClient = async (client, updates, successMessage) => {
     try {
       setActionId(client._id);
-      setError("");
-      setSuccess("");
-
-      const updatedForm = {
-        ...mapClientToForm(client),
-        ...updates,
-      };
+      clearMessages();
 
       const result = await apiRequest(`/api/clients/${client._id}`, {
         method: "PUT",
-        body: createFormData(updatedForm),
+        body: createFormData({ ...mapClientToForm(client), ...updates }),
       });
 
       setSuccess(result.message || successMessage);
@@ -407,34 +398,12 @@ export default function Clients() {
     }
   };
 
-  // Update client status
-  const handleStatusChange = (client, status) => {
-    if (client.status === status) return;
-
-    updateClient(client, { status }, "Client status updated.");
-  };
-
-  // Toggle website visibility
-  const handleWebsiteVisibility = (client) => {
-    updateClient(
-      client,
-      { showOnWebsite: !client.showOnWebsite },
-      "Website visibility updated."
-    );
-  };
-
-  // Delete client
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this client?"
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm("Are you sure you want to delete this client?")) return;
 
     try {
       setActionId(id);
-      setError("");
-      setSuccess("");
+      clearMessages();
 
       const result = await apiRequest(`/api/clients/${id}`, {
         method: "DELETE",
@@ -449,626 +418,385 @@ export default function Clients() {
     }
   };
 
-  // Close modal
-  const closeModal = () => {
-    if (saving) return;
-
-    setIsModalOpen(false);
-    resetForm();
-  };
-
   return (
     <main className="min-h-screen bg-background p-4 text-body sm:p-6 lg:p-8">
-      {/* Header */}
-      <header className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-secondary">
-            CRM Management
-          </p>
-
-          <h1 className="text-3xl font-bold text-heading">
-            Client Management
-          </h1>
-
-          <p className="mt-2 text-sm text-muted">
-            Manage your company clients and business relationships.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-footer"
-        >
-          + Add New Client
-        </button>
-      </header>
-
-      {/* Notifications */}
-      {error && (
-        <Notification
-          type="error"
-          message={error}
-          onClose={() => setError("")}
-        />
-      )}
-
-      {success && (
-        <Notification
-          type="success"
-          message={success}
-          onClose={() => setSuccess("")}
-        />
-      )}
-
-      {/* Statistics */}
-      <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Total Clients" value={stats.total} icon="▤" />
-        <StatCard
-          title="Active Clients"
-          value={stats.active}
-          icon="✓"
-          accent="text-green-700"
-        />
-        <StatCard
-          title="Prospects"
-          value={stats.prospects}
-          icon="◷"
-          accent="text-secondary"
-        />
-        <StatCard
-          title="On Website"
-          value={stats.website}
-          icon="◎"
-          accent="text-primary"
-        />
-      </section>
-
-      {/* Client list */}
-      <section className="overflow-hidden rounded border border-border bg-surface shadow-sm">
-        <div className="flex flex-col justify-between gap-4 border-b border-border p-5 lg:flex-row lg:items-center">
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* Header */}
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-bold text-heading">All Clients</h2>
+            <h1 className="text-2xl font-bold text-heading">Clients</h1>
             <p className="mt-1 text-sm text-muted">
-              View and manage your client records.
+              Manage your clients and business relationships.
             </p>
           </div>
+          <button type="button" onClick={openCreateModal} className={BTN_PRIMARY}>
+            + Add Client
+          </button>
+        </header>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+        {!isModalOpen && error && (
+          <Notification type="error" message={error} onClose={() => setError("")} />
+        )}
+        {success && (
+          <Notification type="success" message={success} onClose={() => setSuccess("")} />
+        )}
+
+        {/* Statistics */}
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.title} className="rounded-xl border border-border bg-surface p-5">
+              <div className="flex items-center gap-2">
+                <span className={`h-2 w-2 rounded-full ${stat.dot}`} />
+                <p className="text-sm text-muted">{stat.title}</p>
+              </div>
+              <p className="mt-2 text-3xl font-bold text-heading">{stat.value}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* Client list */}
+        <section className="overflow-hidden rounded-xl border border-border bg-surface">
+          <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row">
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search clients..."
-              className="form-input sm:w-56"
+              placeholder="Search by name or sector..."
+              aria-label="Search clients"
+              className={`${CONTROL} w-full md:max-w-sm`}
             />
-
-            <select
-              value={sectorFilter}
-              onChange={(e) => setSectorFilter(e.target.value)}
-              className="form-input sm:w-44"
-            >
-              <option value="all">All Sectors</option>
-              {SECTORS.map((sector) => (
-                <option key={sector} value={sector}>
-                  {capitalize(sector)}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-input sm:w-40"
-            >
-              <option value="all">All Status</option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {capitalize(status)}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-3 md:ml-auto">
+              <select
+                value={sectorFilter}
+                onChange={(e) => setSectorFilter(e.target.value)}
+                aria-label="Filter by sector"
+                className={`${CONTROL} flex-1`}
+              >
+                <option value="all">All Sectors</option>
+                <Options values={SECTORS} />
+              </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                aria-label="Filter by status"
+                className={`${CONTROL} flex-1`}
+              >
+                <option value="all">All Status</option>
+                <Options values={STATUSES} />
+              </select>
+            </div>
           </div>
-        </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left">
-            <thead className="bg-background text-xs uppercase tracking-wider text-muted">
-              <tr>
-                <th className="px-5 py-4">Client</th>
-                <th className="px-5 py-4">Sector</th>
-                <th className="px-5 py-4">Location</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4">Website</th>
-                <th className="px-5 py-4">Actions</th>
-              </tr>
-            </thead>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] text-left">
+              <thead className="border-b border-border bg-background/60 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  {["Client", "Sector", "Location", "Status", "Website"].map((label) => (
+                    <th key={label} className="px-5 py-3 font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                </tr>
+              </thead>
 
-            <tbody className="divide-y divide-border">
-              {loading ? (
-                <TableMessage message="Loading clients..." />
-              ) : filteredClients.length === 0 ? (
-                <TableMessage message="No clients found." />
-              ) : (
-                filteredClients.map((client) => (
-                  <tr
-                    key={client._id}
-                    className="transition hover:bg-background/70"
-                  >
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        {client.logo?.url ? (
-                          <img
-                            src={client.logo.url}
-                            alt={`${client.name} logo`}
-                            className="h-12 w-12 rounded-lg border border-border bg-white object-contain p-1"
-                          />
-                        ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-background text-lg font-bold text-primary">
-                            {client.name?.charAt(0)?.toUpperCase() || "C"}
+              <tbody className="divide-y divide-border">
+                {loading && clients.length === 0 ? (
+                  <TableMessage message="Loading clients..." />
+                ) : filteredClients.length === 0 ? (
+                  <TableMessage message="No clients found." />
+                ) : (
+                  filteredClients.map((client) => {
+                    const busy = actionId === client._id;
+                    const status = client.status || "active";
+
+                    return (
+                      <tr key={client._id} className="transition hover:bg-background/50">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            {client.logo?.url ? (
+                              <img
+                                src={client.logo.url}
+                                alt={`${client.name} logo`}
+                                className="h-11 w-11 shrink-0 rounded-lg border border-border bg-white object-contain p-1"
+                              />
+                            ) : (
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary">
+                                {client.name?.charAt(0)?.toUpperCase() || "C"}
+                              </div>
+                            )}
+                            <div>
+                              <p className="text-sm font-semibold text-heading">
+                                {client.name}
+                              </p>
+                              {client.shortName && (
+                                <p className="text-xs text-muted">{client.shortName}</p>
+                              )}
+                            </div>
                           </div>
-                        )}
+                        </td>
 
-                        <div>
-                          <p className="font-semibold text-heading">
-                            {client.name}
-                          </p>
-                          <p className="mt-1 text-xs text-muted">
-                            {client.shortName || "No short name"}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
+                        <td className="px-5 py-4">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                              SECTOR_STYLES[client.sector] || "bg-background text-muted"
+                            }`}
+                          >
+                            {capitalize(client.sector)}
+                          </span>
+                        </td>
 
-                    <td className="px-5 py-4">
-                      <SectorBadge sector={client.sector} />
-                    </td>
+                        <td className="px-5 py-4 text-sm">
+                          {[client.location?.city, client.location?.state]
+                            .filter(Boolean)
+                            .join(", ") || "—"}
+                        </td>
 
-                    <td className="px-5 py-4 text-sm text-body">
-                      {[client.location?.city, client.location?.state]
-                        .filter(Boolean)
-                        .join(", ") || "—"}
-                    </td>
+                        <td className="px-5 py-4">
+                          <select
+                            value={status}
+                            disabled={busy}
+                            onChange={(e) =>
+                              updateClient(
+                                client,
+                                { status: e.target.value },
+                                "Client status updated."
+                              )
+                            }
+                            aria-label={`Change status for ${client.name}`}
+                            className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold outline-none ring-1 focus:ring-2 disabled:opacity-50 ${STATUS_STYLES[status]}`}
+                          >
+                            <Options values={STATUSES} />
+                          </select>
+                        </td>
 
-                    <td className="px-5 py-4 text-sm font-semibold text-heading">
-                      {client.projectCount ?? 0}
-                    </td>
+                        <td className="px-5 py-4">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(client.showOnWebsite)}
+                            aria-label={`Show ${client.name} on website`}
+                            disabled={busy}
+                            onClick={() =>
+                              updateClient(
+                                client,
+                                { showOnWebsite: !client.showOnWebsite },
+                                "Website visibility updated."
+                              )
+                            }
+                            className={`relative h-6 w-11 rounded-full transition disabled:opacity-50 ${
+                              client.showOnWebsite ? "bg-green-500" : "bg-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                                client.showOnWebsite ? "translate-x-5" : ""
+                              }`}
+                            />
+                          </button>
+                        </td>
 
-                    <td className="px-5 py-4">
-                      <select
-                        value={client.status || "active"}
-                        disabled={actionId === client._id}
-                        onChange={(e) =>
-                          handleStatusChange(client, e.target.value)
-                        }
-                        className="rounded-lg border border-border bg-surface px-2 py-2 text-xs text-body disabled:opacity-50"
-                        aria-label={`Change status for ${client.name}`}
-                      >
-                        {STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {capitalize(status)}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
+                        <td className="px-5 py-4">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => openEditModal(client._id)}
+                              className="rounded-md px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleDelete(client._id)}
+                              className="rounded-md px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-                    <td className="px-5 py-4">
-                      <button
-                        type="button"
-                        disabled={actionId === client._id}
-                        onClick={() => handleWebsiteVisibility(client)}
-                        className={`rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
-                          client.showOnWebsite
-                            ? "bg-green-100 text-green-700"
-                            : "bg-background text-muted"
-                        }`}
-                      >
-                        {client.showOnWebsite ? "Visible" : "Hidden"}
-                      </button>
-                    </td>
+          <p className="border-t border-border px-5 py-3 text-xs text-muted">
+            Showing {filteredClients.length} of {clients.length} clients
+          </p>
+        </section>
+      </div>
 
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={actionId === client._id}
-                          onClick={() => openEditModal(client._id)}
-                          className="rounded-md bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/20 disabled:opacity-50"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={actionId === client._id}
-                          onClick={() => handleDelete(client._id)}
-                          className="rounded-md bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="border-t border-border px-5 py-4 text-sm text-muted">
-          Showing {filteredClients.length} of {clients.length} clients
-        </div>
-      </section>
-
-      {/* Create / Edit Modal */}
+      {/* Create / Edit side panel */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-footer/70 p-3 py-8 sm:p-6">
-          <div className="my-auto w-full max-w-4xl overflow-hidden rounded bg-surface shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border p-5">
-              <div>
-                <h2 className="text-xl font-bold text-heading">
-                  {editingId ? "Edit Client" : "Add New Client"}
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Enter the client information below.
-                </p>
-              </div>
-
+        <div className="fixed inset-0 z-50 flex justify-end bg-footer/60">
+          <form
+            onSubmit={handleSubmit}
+            className="flex h-full w-full max-w-2xl flex-col bg-surface shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-border px-6 py-4">
+              <h2 className="text-lg font-bold text-heading">
+                {editingId ? "Edit Client" : "Add New Client"}
+              </h2>
               <button
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="text-2xl text-muted hover:text-heading disabled:opacity-50"
-                aria-label="Close modal"
+                aria-label="Close panel"
+                className="text-2xl leading-none text-muted hover:text-heading disabled:opacity-50"
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-7 p-5">
-              {/* Basic information */}
+            <div className="flex-1 space-y-8 overflow-y-auto p-6">
               <FormSection title="Basic Information">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Client Name *">
-                    <input
-                      name="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      required
-                      maxLength={150}
-                      className="form-input"
-                      placeholder="Enter client name"
-                    />
-                  </FormField>
-
-                  <FormField label="Short Name">
-                    <input
-                      name="shortName"
-                      value={form.shortName}
-                      onChange={handleChange}
-                      maxLength={40}
-                      className="form-input"
-                      placeholder="Enter short name"
-                    />
-                  </FormField>
-
-                  <FormField label="Sector *">
-                    <select
-                      name="sector"
-                      value={form.sector}
-                      onChange={handleChange}
-                      className="form-input"
-                      required
-                    >
-                      {SECTORS.map((sector) => (
-                        <option key={sector} value={sector}>
-                          {capitalize(sector)}
-                        </option>
-                      ))}
+                  <Field label="Client Name *">
+                    <input name="name" value={form.name} onChange={handleChange} required maxLength={150} className={INPUT} />
+                  </Field>
+                  <Field label="Short Name">
+                    <input name="shortName" value={form.shortName} onChange={handleChange} maxLength={40} className={INPUT} />
+                  </Field>
+                  <Field label="Sector *">
+                    <select name="sector" value={form.sector} onChange={handleChange} required className={INPUT}>
+                      <Options values={SECTORS} />
                     </select>
-                  </FormField>
-
-                  <FormField label="Client Status">
-                    <select
-                      name="status"
-                      value={form.status}
-                      onChange={handleChange}
-                      className="form-input"
-                    >
-                      {STATUSES.map((status) => (
-                        <option key={status} value={status}>
-                          {capitalize(status)}
-                        </option>
-                      ))}
+                  </Field>
+                  <Field label="Status">
+                    <select name="status" value={form.status} onChange={handleChange} className={INPUT}>
+                      <Options values={STATUSES} />
                     </select>
-                  </FormField>
-
-                  <FormField label="Website URL">
-                    <input
-                      name="website"
-                      type="url"
-                      value={form.website}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="https://example.com"
-                    />
-                  </FormField>
-
-                  <FormField label="GSTIN">
-                    <input
-                      name="gstin"
-                      value={form.gstin}
-                      onChange={handleChange}
-                      maxLength={15}
-                      className="form-input"
-                      placeholder="15-character GSTIN"
-                    />
-                  </FormField>
+                  </Field>
+                  <Field label="Website URL">
+                    <input name="website" type="url" value={form.website} onChange={handleChange} placeholder="https://example.com" className={INPUT} />
+                  </Field>
+                  <Field label="GSTIN">
+                    <input name="gstin" value={form.gstin} onChange={handleChange} maxLength={15} className={INPUT} />
+                  </Field>
                 </div>
               </FormSection>
 
-              {/* Logo */}
-              <FormSection title="Client Logo">
-                <FormField label="Upload Logo (Maximum 5 MB)">
-                  <input
-                    type="file"
-                    name="logo"
-                    accept="image/*"
-                    onChange={handleChange}
-                    className="block w-full rounded-lg border border-border p-3 text-sm text-body"
-                  />
-
-                  {logoPreview && (
-                    <div className="mt-3 flex h-36 w-52 items-center justify-center rounded-lg border border-border bg-background p-4">
-                      <img
-                        src={logoPreview}
-                        alt="Client logo preview"
-                        className="max-h-full max-w-full object-contain"
-                      />
-                    </div>
-                  )}
-                </FormField>
+              <FormSection title="Logo">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-background p-2">
+                    {logoPreview ? (
+                      <img src={logoPreview} alt="Logo preview" className="max-h-full max-w-full object-contain" />
+                    ) : (
+                      <span className="text-xs text-muted">No logo</span>
+                    )}
+                  </div>
+                  <Field label="Upload image (max 5 MB)">
+                    <input type="file" name="logo" accept="image/*" onChange={handleChange} className="block w-full text-sm text-muted" />
+                  </Field>
+                </div>
               </FormSection>
 
-              {/* Location */}
               <FormSection title="Location">
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <FormField label="City">
-                    <input
-                      name="city"
-                      value={form.city}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="New Delhi"
-                    />
-                  </FormField>
-
-                  <FormField label="State">
-                    <input
-                      name="state"
-                      value={form.state}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="Delhi"
-                    />
-                  </FormField>
-
-                  <FormField label="Country">
-                    <input
-                      name="country"
-                      value={form.country}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="India"
-                    />
-                  </FormField>
+                  {["city", "state", "country"].map((key) => (
+                    <Field key={key} label={capitalize(key)}>
+                      <input name={key} value={form[key]} onChange={handleChange} className={INPUT} />
+                    </Field>
+                  ))}
                 </div>
               </FormSection>
 
-              {/* Contacts */}
               <FormSection title="Contact Persons">
-                <div className="space-y-4">
-                  {form.contacts.map((contact, index) => (
-                    <div
-                      key={index}
-                      className="rounded-lg border border-border bg-background/50 p-4"
-                    >
-                      <div className="mb-4 flex items-center justify-between">
-                        <h3 className="font-semibold text-heading">
-                          Contact {index + 1}
-                        </h3>
-
-                        {form.contacts.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeContact(index)}
-                            className="text-xs font-semibold text-red-600 hover:text-red-800"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <FormField label="Contact Name">
-                          <input
-                            value={contact.name}
-                            onChange={(e) =>
-                              handleContactChange(index, "name", e.target.value)
-                            }
-                            maxLength={100}
-                            className="form-input"
-                            placeholder="Full name"
-                          />
-                        </FormField>
-
-                        <FormField label="Designation">
-                          <input
-                            value={contact.designation}
-                            onChange={(e) =>
-                              handleContactChange(
-                                index,
-                                "designation",
-                                e.target.value
-                              )
-                            }
-                            className="form-input"
-                            placeholder="Project Manager"
-                          />
-                        </FormField>
-
-                        <FormField label="Email">
-                          <input
-                            type="email"
-                            value={contact.email}
-                            onChange={(e) =>
-                              handleContactChange(index, "email", e.target.value)
-                            }
-                            className="form-input"
-                            placeholder="name@example.com"
-                          />
-                        </FormField>
-
-                        <FormField label="Phone">
-                          <input
-                            type="tel"
-                            value={contact.phone}
-                            onChange={(e) =>
-                              handleContactChange(index, "phone", e.target.value)
-                            }
-                            maxLength={20}
-                            className="form-input"
-                            placeholder="Contact number"
-                          />
-                        </FormField>
-                      </div>
-
-                      <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-body">
+                {form.contacts.map((contact, index) => (
+                  <div key={index} className="space-y-4 rounded-xl border border-border p-4">
+                    <div className="flex items-center justify-between">
+                      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-heading">
                         <input
                           type="radio"
                           name="primaryContact"
                           checked={contact.isPrimary}
-                          onChange={() =>
-                            handleContactChange(index, "isPrimary", true)
-                          }
+                          onChange={() => handleContactChange(index, "isPrimary", true)}
                           className="accent-[#223F79]"
                         />
                         Primary contact
                       </label>
+                      {form.contacts.length > 1 && (
+                        <button type="button" onClick={() => removeContact(index)} className="text-xs font-semibold text-red-600 hover:text-red-800">
+                          Remove
+                        </button>
+                      )}
                     </div>
-                  ))}
-                </div>
 
-                <button
-                  type="button"
-                  onClick={addContact}
-                  className="mt-4 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
-                >
-                  + Add Contact Person
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {[
+                        ["name", "Name", "text", 100],
+                        ["designation", "Designation", "text"],
+                        ["email", "Email", "email"],
+                        ["phone", "Phone", "tel", 20],
+                      ].map(([key, label, type, maxLength]) => (
+                        <Field key={key} label={label}>
+                          <input
+                            type={type}
+                            value={contact[key]}
+                            maxLength={maxLength}
+                            onChange={(e) => handleContactChange(index, key, e.target.value)}
+                            className={INPUT}
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={addContact} className="text-sm font-semibold text-primary hover:underline">
+                  + Add another contact
                 </button>
               </FormSection>
 
-              {/* Work details */}
               <FormSection title="Work Details">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Scope of Work">
-                    <input
-                      name="scope"
-                      value={form.scope}
-                      onChange={handleChange}
-                      maxLength={200}
-                      className="form-input"
-                      placeholder="Structural design and detailing"
-                    />
-                  </FormField>
-
-                  <FormField label="Work Categories">
-                    <input
-                      name="work"
-                      value={form.work}
-                      onChange={handleChange}
-                      className="form-input"
-                      placeholder="Design, Audit, Steel Detailing"
-                    />
-                    <p className="text-xs text-muted">
-                      Separate multiple work categories with commas.
-                    </p>
-                  </FormField>
-
-                  <FormField label="Display Order">
-                    <input
-                      name="displayOrder"
-                      type="number"
-                      min="0"
-                      value={form.displayOrder}
-                      onChange={handleChange}
-                      className="form-input"
-                    />
-                  </FormField>
-                </div>
-
-                <FormField label="Internal Notes">
-                  <textarea
-                    name="notes"
-                    value={form.notes}
-                    onChange={handleChange}
-                    maxLength={2000}
-                    rows={4}
-                    className="form-input"
-                    placeholder="Add internal client notes..."
-                  />
-                </FormField>
+                <Field label="Scope of Work">
+                  <input name="scope" value={form.scope} onChange={handleChange} maxLength={200} placeholder="Structural design and detailing" className={INPUT} />
+                </Field>
+                <Field label="Work Categories (comma separated)">
+                  <input name="work" value={form.work} onChange={handleChange} placeholder="Design, Audit, Steel Detailing" className={INPUT} />
+                </Field>
+                <Field label="Internal Notes">
+                  <textarea name="notes" value={form.notes} onChange={handleChange} maxLength={2000} rows={3} className={INPUT} />
+                </Field>
               </FormSection>
 
-              {/* Website settings */}
               <FormSection title="Website Settings">
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-4">
-                  <input
-                    type="checkbox"
-                    name="showOnWebsite"
-                    checked={form.showOnWebsite}
-                    onChange={handleChange}
-                    className="mt-1 h-4 w-4 accent-[#223F79]"
-                  />
-
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
+                  <input type="checkbox" name="showOnWebsite" checked={form.showOnWebsite} onChange={handleChange} className="mt-1 h-4 w-4 accent-[#223F79]" />
                   <span>
                     <span className="block text-sm font-semibold text-heading">
-                      Display this client on the website
+                      Display on website
                     </span>
-                    <span className="mt-1 block text-xs text-muted">
-                      Only active clients with this option enabled appear in
-                      your website clients API.
+                    <span className="block text-xs text-muted">
+                      Only active clients with this enabled appear on the website.
                     </span>
                   </span>
                 </label>
+                <Field label="Display Order">
+                  <input name="displayOrder" type="number" min="0" value={form.displayOrder} onChange={handleChange} className={INPUT} />
+                </Field>
               </FormSection>
+            </div>
 
-              {/* Form actions */}
-              <div className="flex flex-col-reverse justify-end gap-3 border-t border-border pt-5 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  disabled={saving}
-                  className="rounded-lg border border-border px-5 py-3 text-sm font-semibold text-body hover:bg-background disabled:opacity-50"
-                >
+            <div className="border-t border-border px-6 py-4">
+              {error && (
+                <p role="alert" className="mb-3 text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={closeModal} disabled={saving} className={BTN_GHOST}>
                   Cancel
                 </button>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-footer disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Client"
-                      : "Create Client"}
+                <button type="submit" disabled={saving} className={BTN_PRIMARY}>
+                  {saving ? "Saving..." : editingId ? "Update Client" : "Create Client"}
                 </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       )}
     </main>
@@ -1081,40 +809,18 @@ function capitalize(value = "") {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function StatCard({ title, value, icon, accent = "text-heading" }) {
-  return (
-    <div className="rounded border border-border bg-surface p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-muted">{title}</p>
-        <span className={`text-xl ${accent}`}>{icon}</span>
-      </div>
-      <h3 className={`mt-3 text-3xl font-bold ${accent}`}>{value}</h3>
-    </div>
-  );
-}
-
-function SectorBadge({ sector }) {
-  const styles = {
-    government: "bg-primary/10 text-primary",
-    private: "bg-secondary/15 text-primary",
-    international: "bg-purple-100 text-purple-700",
-  };
-
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[sector] || "bg-background text-muted"
-      }`}
-    >
-      {capitalize(sector || "")}
-    </span>
-  );
+function Options({ values }) {
+  return values.map((value) => (
+    <option key={value} value={value}>
+      {capitalize(value)}
+    </option>
+  ));
 }
 
 function FormSection({ title, children }) {
   return (
     <section className="space-y-4">
-      <h3 className="border-b border-border pb-3 text-base font-bold text-heading">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
         {title}
       </h3>
       {children}
@@ -1122,14 +828,12 @@ function FormSection({ title, children }) {
   );
 }
 
-function FormField({ label, children }) {
+function Field({ label, children }) {
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium text-heading">
-        {label}
-      </label>
+    <label className="block space-y-1.5">
+      <span className="block text-sm font-medium text-heading">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
@@ -1141,16 +845,11 @@ function Notification({ type, message, onClose }) {
 
   return (
     <div
-      className={`mb-5 flex items-center justify-between rounded-lg border p-4 text-sm ${styles}`}
       role="alert"
+      className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${styles}`}
     >
       <p>{message}</p>
-      <button
-        type="button"
-        onClick={onClose}
-        className="ml-4 text-lg font-bold"
-        aria-label="Close notification"
-      >
+      <button type="button" onClick={onClose} aria-label="Close notification" className="ml-4 text-lg font-bold">
         ×
       </button>
     </div>
@@ -1160,7 +859,7 @@ function Notification({ type, message, onClose }) {
 function TableMessage({ message }) {
   return (
     <tr>
-      <td colSpan={7} className="p-12 text-center text-sm text-muted">
+      <td colSpan={6} className="p-12 text-center text-sm text-muted">
         {message}
       </td>
     </tr>
