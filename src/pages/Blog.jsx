@@ -1,22 +1,6 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-// Icons
-import {
-  FaPlus,
-  FaEdit,
-  FaTrash,
-  FaStar,
-  FaRegStar,
-  FaEye,
-  FaFileAlt,
-  FaCheckCircle,
-  FaArchive,
-  FaTimes,
-  FaImage,
-} from "react-icons/fa";
-
-import { MdSearch } from "react-icons/md";
+import { FaImage } from "react-icons/fa";
 
 // ==========================================
 // CONFIGURATION
@@ -60,6 +44,26 @@ const EMPTY_COUNTS = {
   published: 0,
   archived: 0,
 };
+
+// ==========================================
+// SHARED STYLES
+// ==========================================
+
+const STATUSES = ["draft", "published", "archived"];
+
+const STATUS_STYLES = {
+  published: "bg-green-50 text-green-700 ring-green-200",
+  draft: "bg-amber-50 text-amber-700 ring-amber-200",
+  archived: "bg-gray-100 text-gray-600 ring-gray-200",
+};
+
+const CONTROL =
+  "rounded-lg border border-border bg-surface px-3 py-2.5 text-sm text-body outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/15";
+const INPUT = `w-full ${CONTROL}`;
+const BTN_PRIMARY =
+  "rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-footer disabled:cursor-not-allowed disabled:opacity-60";
+const BTN_GHOST =
+  "rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-body transition hover:bg-background disabled:opacity-50";
 
 // ==========================================
 // API HELPER
@@ -424,6 +428,7 @@ const Blog = () => {
     if (saving) return;
 
     setIsModalOpen(false);
+    setError("");
     resetForm();
   };
 
@@ -431,280 +436,194 @@ const Blog = () => {
   // UI
   // ========================================
 
+  const stats = [
+    { title: "Total Articles", value: blogs.length, dot: "bg-primary" },
+    { title: "Published", value: counts.published, dot: "bg-green-500" },
+    { title: "Drafts", value: counts.draft, dot: "bg-amber-500" },
+    { title: "Archived", value: counts.archived, dot: "bg-gray-400" },
+  ];
+
   return (
-    <div className="space-y-7 text-[#273444]">
-
-      {/* PAGE HEADER */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#D99A32]">
-            Content Management
-          </p>
-
-          <h1 className="text-2xl font-bold text-[#223F79] sm:text-3xl">
-            Blog Management
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Create, edit and manage your website articles.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#223F79] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#172B50]"
-        >
-          <FaPlus />
-          Create New Blog
-        </button>
-
-      </section>
-
-      {/* NOTIFICATIONS */}
-      {error && (
-        <Notification
-          type="error"
-          message={error}
-          onClose={() => setError("")}
-        />
-      )}
-
-      {success && (
-        <Notification
-          type="success"
-          message={success}
-          onClose={() => setSuccess("")}
-        />
-      )}
-
-      {/* STATISTICS */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-        <StatCard
-          title="Total Articles"
-          value={blogs.length}
-          icon={<FaFileAlt />}
-        />
-
-        <StatCard
-          title="Published"
-          value={counts.published}
-          icon={<FaCheckCircle />}
-          color="text-green-600"
-        />
-
-        <StatCard
-          title="Drafts"
-          value={counts.draft}
-          icon={<FaEdit />}
-          color="text-[#D99A32]"
-        />
-
-        <StatCard
-          title="Archived"
-          value={counts.archived}
-          icon={<FaArchive />}
-          color="text-slate-500"
-        />
-
-      </section>
-
-      {/* BLOG TABLE */}
-      <section className="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
-
-        {/* TABLE HEADER */}
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center">
-
+    <main className="min-h-screen bg-background p-4 text-body sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* HEADER */}
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-bold text-[#223F79]">
-              All Articles
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              View and manage all your blog publications.
+            <h1 className="text-2xl font-bold text-heading">Blogs</h1>
+            <p className="mt-1 text-sm text-muted">
+              Create, edit and manage your website articles.
             </p>
           </div>
+          <button type="button" onClick={openCreateModal} className={BTN_PRIMARY}>
+            + Add Article
+          </button>
+        </header>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+        {!isModalOpen && error && (
+          <Notification type="error" message={error} onClose={() => setError("")} />
+        )}
+        {success && (
+          <Notification type="success" message={success} onClose={() => setSuccess("")} />
+        )}
 
-            <div className="relative">
-              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-xl text-slate-400" />
-
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search articles..."
-                className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-[#223F79] sm:w-64"
-              />
+        {/* STATISTICS */}
+        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.title} className="rounded-xl border border-border bg-surface p-5">
+              <div className="flex items-center gap-2">
+                <span className={`h-2 w-2 rounded-full ${stat.dot}`} />
+                <p className="text-sm text-muted">{stat.title}</p>
+              </div>
+              <p className="mt-2 text-3xl font-bold text-heading">{stat.value}</p>
             </div>
+          ))}
+        </section>
 
+        {/* TABLE */}
+        <section className="overflow-hidden rounded-xl border border-border bg-surface">
+          <div className="flex flex-col gap-3 border-b border-border p-4 md:flex-row">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by title or category..."
+              aria-label="Search articles"
+              className={`${CONTROL} w-full md:max-w-sm`}
+            />
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#223F79] sm:w-40"
+              aria-label="Filter by status"
+              className={`${CONTROL} md:ml-auto`}
             >
               <option value="all">All Status</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
+              <StatusOptions />
             </select>
-
           </div>
-        </div>
 
-        {/* TABLE */}
-        <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[800px] text-left">
+              <thead className="border-b border-border bg-background/60 text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  {["Article", "Category", "Status", "Featured"].map((label) => (
+                    <th key={label} className="px-5 py-3 font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                </tr>
+              </thead>
 
-          <table className="w-full min-w-[850px] text-left">
+              <tbody className="divide-y divide-border">
+                {loading && blogs.length === 0 ? (
+                  <TableMessage message="Loading articles..." />
+                ) : filteredBlogs.length === 0 ? (
+                  <TableMessage message="No articles found." />
+                ) : (
+                  filteredBlogs.map((blog) => {
+                    const busy = actionId === blog._id;
+                    const status = blog.status || "draft";
 
-            <thead className="bg-[#F3F5F8] text-xs uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="px-5 py-4">Article</th>
-                <th className="px-5 py-4">Category</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4">Featured</th>
-                <th className="px-5 py-4">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-
-              {loading ? (
-                <TableMessage message="Loading articles..." />
-              ) : filteredBlogs.length === 0 ? (
-                <TableMessage message="No articles found." />
-              ) : (
-                filteredBlogs.map((blog) => (
-                  <tr
-                    key={blog._id}
-                    className="transition hover:bg-slate-50"
-                  >
-
-                    {/* ARTICLE */}
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-
-                        {blog.coverImage?.url ? (
-                          <img
-                            src={blog.coverImage.url}
-                            alt={blog.coverImageAlt || blog.title}
-                            className="h-14 w-20 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-14 w-20 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                            <FaImage size={20} />
+                    return (
+                      <tr key={blog._id} className="transition hover:bg-background/50">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            {blog.coverImage?.url ? (
+                              <img
+                                src={blog.coverImage.url}
+                                alt={blog.coverImageAlt || blog.title}
+                                className="h-11 w-16 shrink-0 rounded-lg border border-border object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <FaImage />
+                              </div>
+                            )}
+                            <div className="max-w-xs">
+                              <p className="text-sm font-semibold text-heading">{blog.title}</p>
+                              <p className="text-xs text-muted">
+                                {blog.author || "Tectonic Engineering"}
+                              </p>
+                            </div>
                           </div>
-                        )}
+                        </td>
 
-                        <div className="max-w-xs">
-                          <p className="font-semibold text-[#223F79]">
-                            {blog.title}
-                          </p>
+                        <td className="px-5 py-4">
+                          <span className="whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                            {blog.category}
+                          </span>
+                        </td>
 
-                          <p className="mt-1 text-xs text-slate-500">
-                            {blog.author || "Tectonic Engineering"}
-                          </p>
-                        </div>
+                        <td className="px-5 py-4">
+                          <select
+                            value={status}
+                            disabled={busy}
+                            onChange={(e) => handleStatusChange(blog._id, e.target.value)}
+                            aria-label={`Change status of ${blog.title}`}
+                            className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold outline-none ring-1 focus:ring-2 disabled:opacity-50 ${STATUS_STYLES[status]}`}
+                          >
+                            <StatusOptions />
+                          </select>
+                        </td>
 
-                      </div>
-                    </td>
+                        <td className="px-5 py-4">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(blog.isFeatured)}
+                            aria-label={`Feature ${blog.title}`}
+                            disabled={busy}
+                            onClick={() => handleFeatured(blog._id)}
+                            className={`relative h-6 w-11 rounded-full transition disabled:opacity-50 ${
+                              blog.isFeatured ? "bg-green-500" : "bg-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                                blog.isFeatured ? "translate-x-5" : ""
+                              }`}
+                            />
+                          </button>
+                        </td>
 
-                    {/* CATEGORY */}
-                    <td className="px-5 py-4 text-sm">
-                      {blog.category}
-                    </td>
+                        <td className="px-5 py-4">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => openEditModal(blog._id)}
+                              className="rounded-md px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleDelete(blog._id)}
+                              className="rounded-md px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-                    {/* STATUS */}
-                    <td className="px-5 py-4">
-                      <StatusBadge status={blog.status} />
-                    </td>
+          <p className="border-t border-border px-5 py-3 text-xs text-muted">
+            Showing {filteredBlogs.length} of {blogs.length} articles
+          </p>
+        </section>
+      </div>
 
-                    {/* VIEWS */}
-                
-                    {/* FEATURED */}
-                    <td className="px-5 py-4">
-
-                      <button
-                        type="button"
-                        disabled={actionId === blog._id}
-                        onClick={() => handleFeatured(blog._id)}
-                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
-                          blog.isFeatured
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {blog.isFeatured ? <FaStar /> : <FaRegStar />}
-
-                        {blog.isFeatured ? "Featured" : "Feature"}
-                      </button>
-
-                    </td>
-
-                    {/* ACTIONS */}
-                    <td className="px-5 py-4">
-
-                      <div className="flex items-center gap-2">
-
-                        <button
-                          type="button"
-                          disabled={actionId === blog._id}
-                          onClick={() => openEditModal(blog._id)}
-                          className="rounded-md bg-blue-50 p-2 text-[#223F79] transition hover:bg-blue-100 disabled:opacity-50"
-                          aria-label="Edit blog"
-                        >
-                          <FaEdit />
-                        </button>
-
-                        <select
-                          value={blog.status}
-                          disabled={actionId === blog._id}
-                          onChange={(e) =>
-                            handleStatusChange(blog._id, e.target.value)
-                          }
-                          aria-label={`Change status of ${blog.title}`}
-                          className="rounded-md border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-[#223F79] disabled:opacity-50"
-                        >
-                          <option value="draft">Draft</option>
-                          <option value="published">Published</option>
-                          <option value="archived">Archived</option>
-                        </select>
-
-                        <button
-                          type="button"
-                          disabled={actionId === blog._id}
-                          onClick={() => handleDelete(blog._id)}
-                          className="rounded-md bg-red-50 p-2 text-red-600 transition hover:bg-red-100 disabled:opacity-50"
-                          aria-label="Delete blog"
-                        >
-                          <FaTrash />
-                        </button>
-
-                      </div>
-                    </td>
-
-                  </tr>
-                ))
-              )}
-
-            </tbody>
-          </table>
-        </div>
-
-        {/* TABLE FOOTER */}
-        <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-500">
-          Showing {filteredBlogs.length} of {blogs.length} articles
-        </div>
-
-      </section>
-
-      {/* CREATE / EDIT MODAL */}
       {isModalOpen && (
-        <BlogModal
+        <BlogPanel
           form={form}
+          error={error}
           imagePreview={imagePreview}
           editingId={editingId}
           saving={saving}
@@ -713,365 +632,167 @@ const Blog = () => {
           onClose={closeModal}
         />
       )}
-
-    </div>
+    </main>
   );
 };
 
 // ==========================================
-// STAT CARD
+// REUSABLE COMPONENTS
 // ==========================================
 
-const StatCard = ({
-  title,
-  value,
-  icon,
-  color = "text-[#223F79]",
-}) => {
-  return (
-    <div className="rounded border border-slate-200 bg-white p-5 shadow-sm">
+const StatusOptions = () =>
+  STATUSES.map((status) => (
+    <option key={status} value={status}>
+      {status.charAt(0).toUpperCase() + status.slice(1)}
+    </option>
+  ));
 
-      <div className="flex items-center justify-between">
+const FormSection = ({ title, children }) => (
+  <section className="space-y-4">
+    <h3 className="text-xs font-bold uppercase tracking-wider text-muted">{title}</h3>
+    {children}
+  </section>
+);
 
-        <p className="text-sm font-medium text-slate-500">
-          {title}
-        </p>
-
-        <span className={`text-xl ${color}`}>
-          {icon}
-        </span>
-
-      </div>
-
-      <h3 className={`mt-3 text-3xl font-bold ${color}`}>
-        {value}
-      </h3>
-
-    </div>
-  );
-};
+const Field = ({ label, children }) => (
+  <label className="block space-y-1.5">
+    <span className="block text-sm font-medium text-heading">{label}</span>
+    {children}
+  </label>
+);
 
 // ==========================================
-// STATUS BADGE
+// CREATE / EDIT SIDE PANEL
 // ==========================================
 
-const StatusBadge = ({ status }) => {
-  const styles = {
-    published: "bg-green-100 text-green-700",
-    draft: "bg-amber-100 text-amber-700",
-    archived: "bg-slate-100 text-slate-600",
-  };
-
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || styles.draft
-      }`}
-    >
-      {status}
-    </span>
-  );
-};
-
-// ==========================================
-// FORM FIELD
-// ==========================================
-
-const FormField = ({ label, children }) => {
-  return (
-    <div className="space-y-2">
-
-      <label className="block text-sm font-semibold text-[#223F79]">
-        {label}
-      </label>
-
-      {children}
-
-    </div>
-  );
-};
-
-// ==========================================
-// BLOG MODAL
-// ==========================================
-
-const BlogModal = ({
+const BlogPanel = ({
   form,
+  error,
   imagePreview,
   editingId,
   saving,
   onChange,
   onSubmit,
   onClose,
-}) => {
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[#172B50]/70 p-3 py-8 sm:p-6"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !saving) {
-          onClose();
-        }
-      }}
-    >
+}) => (
+  <div
+    className="fixed inset-0 z-[60] flex justify-end bg-footer/60"
+    onMouseDown={(e) => {
+      if (e.target === e.currentTarget) onClose();
+    }}
+  >
+    <form onSubmit={onSubmit} className="flex h-full w-full max-w-2xl flex-col bg-surface shadow-2xl">
+      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+        <h2 className="text-lg font-bold text-heading">
+          {editingId ? "Edit Article" : "Add New Article"}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={saving}
+          aria-label="Close panel"
+          className="text-2xl leading-none text-muted hover:text-heading disabled:opacity-50"
+        >
+          ×
+        </button>
+      </div>
 
-      <div className="my-auto w-full max-w-3xl overflow-hidden rounded bg-white shadow-2xl">
-
-        {/* MODAL HEADER */}
-        <div className="flex items-center justify-between border-b border-slate-200 p-5">
-
-          <div>
-            <h2 className="text-xl font-bold text-[#223F79]">
-              {editingId ? "Edit Article" : "Create New Article"}
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Enter your blog details below.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-[#223F79] disabled:opacity-50"
-          >
-            <FaTimes size={20} />
-          </button>
-
-        </div>
-
-        {/* MODAL FORM */}
-        <form onSubmit={onSubmit} className="space-y-5 p-5">
-
-          {/* BASIC DETAILS */}
+      <div className="flex-1 space-y-8 overflow-y-auto p-6">
+        <FormSection title="Basic Information">
+          <Field label="Blog Title *">
+            <input name="title" value={form.title} onChange={onChange} required maxLength={150} placeholder="Enter blog title" className={INPUT} />
+          </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-
-            <FormField label="Blog Title *">
-              <input
-                name="title"
-                value={form.title}
-                onChange={onChange}
-                required
-                maxLength={150}
-                placeholder="Enter blog title"
-                className="form-input"
-              />
-            </FormField>
-
-            <FormField label="Slug">
-              <input
-                name="slug"
-                value={form.slug}
-                onChange={onChange}
-                placeholder="Auto-generated if empty"
-                className="form-input"
-              />
-            </FormField>
-
-            <FormField label="Category *">
-              <select
-                name="category"
-                value={form.category}
-                onChange={onChange}
-                required
-                className="form-input"
-              >
+            <Field label="Category *">
+              <select name="category" value={form.category} onChange={onChange} required className={INPUT}>
                 {CATEGORIES.map((category) => (
                   <option key={category} value={category}>
                     {category}
                   </option>
                 ))}
               </select>
-            </FormField>
-
-            <FormField label="Author">
-              <input
-                name="author"
-                value={form.author}
-                onChange={onChange}
-                className="form-input"
-              />
-            </FormField>
-
+            </Field>
+            <Field label="Author">
+              <input name="author" value={form.author} onChange={onChange} className={INPUT} />
+            </Field>
           </div>
+          <Field label="Slug">
+            <input name="slug" value={form.slug} onChange={onChange} placeholder="Auto-generated if empty" className={INPUT} />
+          </Field>
+        </FormSection>
 
-          {/* DESCRIPTION */}
-          <FormField label="Short Description *">
-            <textarea
-              name="excerpt"
-              value={form.excerpt}
-              onChange={onChange}
-              required
-              maxLength={300}
-              rows={3}
-              placeholder="Write a short article description..."
-              className="form-input"
-            />
-          </FormField>
+        <FormSection title="Content">
+          <Field label="Short Description *">
+            <textarea name="excerpt" value={form.excerpt} onChange={onChange} required maxLength={300} rows={3} className={INPUT} />
+          </Field>
+          <Field label="Full Blog Content">
+            <textarea name="content" value={form.content} onChange={onChange} rows={10} placeholder="Write your complete article..." className={INPUT} />
+          </Field>
+        </FormSection>
 
-          {/* CONTENT */}
-          <FormField label="Full Blog Content">
-            <textarea
-              name="content"
-              value={form.content}
-              onChange={onChange}
-              rows={8}
-              placeholder="Write your complete article..."
-              className="form-input"
-            />
-          </FormField>
+        <FormSection title="Cover Image">
+          <div className="flex items-center gap-4">
+            <div className="flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-background">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Cover preview" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-xs text-muted">No image</span>
+              )}
+            </div>
+            <Field label="Upload image (max 5 MB)">
+              <input type="file" name="coverImage" accept="image/*" onChange={onChange} className="block w-full text-sm text-muted" />
+            </Field>
+          </div>
+          <Field label="Image Alt Text">
+            <input name="coverImageAlt" value={form.coverImageAlt} onChange={onChange} maxLength={150} placeholder="Describe the image" className={INPUT} />
+          </Field>
+        </FormSection>
 
-          {/* STATUS AND TAGS */}
+        <FormSection title="Publishing">
           <div className="grid gap-4 sm:grid-cols-2">
-
-            <FormField label="Publication Status">
-              <select
-                name="status"
-                value={form.status}
-                onChange={onChange}
-                className="form-input"
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="archived">Archived</option>
+            <Field label="Status">
+              <select name="status" value={form.status} onChange={onChange} className={INPUT}>
+                <StatusOptions />
               </select>
-            </FormField>
-
-            <FormField label="Tags">
-              <input
-                name="tags"
-                value={form.tags}
-                onChange={onChange}
-                placeholder="engineering, design, construction"
-                className="form-input"
-              />
-            </FormField>
-
+            </Field>
+            <Field label="Tags (comma separated)">
+              <input name="tags" value={form.tags} onChange={onChange} placeholder="engineering, design" className={INPUT} />
+            </Field>
           </div>
-
-          {/* COVER IMAGE */}
-          <FormField label="Cover Image (Maximum 5 MB)">
-
-            <input
-              type="file"
-              name="coverImage"
-              accept="image/*"
-              onChange={onChange}
-              className="block w-full rounded-lg border border-slate-200 p-3 text-sm"
-            />
-
-            {imagePreview && (
-              <div className="mt-3">
-
-                <p className="mb-2 text-xs font-medium text-slate-500">
-                  Image Preview
-                </p>
-
-                <img
-                  src={imagePreview}
-                  alt="Blog cover preview"
-                  className="h-44 w-full rounded-lg object-cover sm:w-72"
-                />
-
-              </div>
-            )}
-
-          </FormField>
-
-          {/* IMAGE ALT */}
-          <FormField label="Image Alt Text">
-            <input
-              name="coverImageAlt"
-              value={form.coverImageAlt}
-              onChange={onChange}
-              maxLength={150}
-              placeholder="Describe the image"
-              className="form-input"
-            />
-          </FormField>
-
-          {/* SEO */}
-          <div className="grid gap-4 sm:grid-cols-2">
-
-            <FormField label="SEO Meta Title">
-              <input
-                name="metaTitle"
-                value={form.metaTitle}
-                onChange={onChange}
-                maxLength={70}
-                placeholder="SEO title"
-                className="form-input"
-              />
-            </FormField>
-
-            <FormField label="SEO Meta Description">
-              <textarea
-                name="metaDescription"
-                value={form.metaDescription}
-                onChange={onChange}
-                maxLength={160}
-                rows={2}
-                placeholder="SEO description"
-                className="form-input"
-              />
-            </FormField>
-
-          </div>
-
-          {/* FEATURED */}
-          <label className="flex cursor-pointer items-center gap-3">
-
-            <input
-              type="checkbox"
-              name="isFeatured"
-              checked={form.isFeatured}
-              onChange={onChange}
-              className="h-4 w-4 accent-[#223F79]"
-            />
-
-            <span className="text-sm font-medium text-slate-700">
-              Mark this article as featured
-            </span>
-
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-4">
+            <input type="checkbox" name="isFeatured" checked={form.isFeatured} onChange={onChange} className="h-4 w-4 accent-[#223F79]" />
+            <span className="text-sm font-semibold text-heading">Mark this article as featured</span>
           </label>
+        </FormSection>
 
-          {/* FOOTER BUTTONS */}
-          <div className="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 pt-5 sm:flex-row">
-
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-[#223F79] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#172B50] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving
-                ? "Saving..."
-                : editingId
-                  ? "Update Article"
-                  : "Create Article"}
-            </button>
-
-          </div>
-
-        </form>
-
+        <FormSection title="SEO">
+          <Field label="Meta Title">
+            <input name="metaTitle" value={form.metaTitle} onChange={onChange} maxLength={70} className={INPUT} />
+          </Field>
+          <Field label="Meta Description">
+            <textarea name="metaDescription" value={form.metaDescription} onChange={onChange} maxLength={160} rows={2} className={INPUT} />
+          </Field>
+        </FormSection>
       </div>
-    </div>
-  );
-};
 
-// ==========================================
-// NOTIFICATION
-// ==========================================
+      <div className="border-t border-border px-6 py-4">
+        {error && (
+          <p role="alert" className="mb-3 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-3">
+          <button type="button" onClick={onClose} disabled={saving} className={BTN_GHOST}>
+            Cancel
+          </button>
+          <button type="submit" disabled={saving} className={BTN_PRIMARY}>
+            {saving ? "Saving..." : editingId ? "Update Article" : "Create Article"}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+);
 
 const Notification = ({ type, message, onClose }) => {
   const styles =
@@ -1080,39 +801,21 @@ const Notification = ({ type, message, onClose }) => {
       : "border-green-200 bg-green-50 text-green-700";
 
   return (
-    <div
-      role="alert"
-      className={`flex items-center justify-between rounded-lg border p-4 text-sm ${styles}`}
-    >
+    <div role="alert" className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${styles}`}>
       <p>{message}</p>
-
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close notification"
-        className="ml-4 text-lg font-bold"
-      >
-        <FaTimes />
+      <button type="button" onClick={onClose} aria-label="Close notification" className="ml-4 text-lg font-bold">
+        ×
       </button>
     </div>
   );
 };
 
-// ==========================================
-// TABLE MESSAGE
-// ==========================================
-
-const TableMessage = ({ message }) => {
-  return (
-    <tr>
-      <td
-        colSpan={6}
-        className="p-12 text-center text-sm text-slate-500"
-      >
-        {message}
-      </td>
-    </tr>
-  );
-};
+const TableMessage = ({ message }) => (
+  <tr>
+    <td colSpan={5} className="p-12 text-center text-sm text-muted">
+      {message}
+    </td>
+  </tr>
+);
 
 export default Blog;
